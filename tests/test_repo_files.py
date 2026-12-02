@@ -125,3 +125,18 @@ def test_run_md_has_numbered_steps():
     for n in range(1, 15):
         assert re.search(rf"(?m)^### {n}\. ", text), f"RUN.md step {n} missing"
     assert "What you may say on your resume after this" in text
+
+
+EXPECTED_SERVICES = ["mysql-server", "server-db-init", "zabbix-server", "zabbix-web-nginx-mysql"]
+
+
+def test_start_brings_up_only_four_services():
+    text = read(ROOT / "scripts/setup-zabbix.sh")
+    m = re.search(r"(?m)^ZABBIX_SERVICES=\(([^)]*)\)", text)
+    assert m, "ZABBIX_SERVICES array not found"
+    assert m.group(1).split() == EXPECTED_SERVICES
+    up_lines = [l.strip() for l in text.splitlines() if re.search(r"\bcompose up\b", l)]
+    assert up_lines == ['compose up -d "${ZABBIX_SERVICES[@]}"'], up_lines
+    down_lines = [l.strip() for l in text.splitlines() if re.search(r"\bcompose down\b", l)]
+    assert down_lines == ["compose down -v"], down_lines
+    assert 'docker compose -f compose.yaml "$@"' in text

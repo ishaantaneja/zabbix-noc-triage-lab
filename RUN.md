@@ -41,11 +41,12 @@ Record: snapshot name.
 On the Docker host:
 1. `scripts/setup-zabbix.sh` clones the upstream repo at the pinned tag and stops.
 2. Change the DB passwords first: put new values in `zabbix-docker/env_vars/.MYSQL_PASSWORD` and `zabbix-docker/env_vars/.MYSQL_ROOT_PASSWORD` (the upstream compose reads these as Docker secrets). Skim the upstream README in `zabbix-docker/`.
-3. `scripts/setup-zabbix.sh --start` starts the default stack: `mysql-server`, `server-db-init`, `zabbix-server` and `zabbix-web-nginx-mysql`. The first start takes a few minutes while the database schema loads.
-4. Open `http://localhost:<ZABBIX_WEB_PORT>/` on the Docker host.
-5. Sign in with the default frontend account given in the Zabbix documentation, then change its password immediately (**User settings > Profile > Change password**). The default login is not written anywhere in this repo.
+3. `scripts/setup-zabbix.sh --start` runs `docker compose -f compose.yaml up -d mysql-server server-db-init zabbix-server zabbix-web-nginx-mysql` inside `zabbix-docker/`, so only those four upstream services start (database, schema init, server and nginx web UI). The first start takes a few minutes while the database schema loads.
+4. Check `docker compose ps` (run inside `zabbix-docker/`). Expect `mysql-server`, `zabbix-server` and `zabbix-web-nginx-mysql` running, with `zabbix-server` publishing 10051 and `zabbix-web-nginx-mysql` publishing your `ZABBIX_WEB_PORT`. `server-db-init` is a one-time job: it loads the schema and then exits, so it only shows with `docker compose ps -a`, as exited with code 0. No proxy, agent, Apache frontend or Selenium container should be listed.
+5. Open `http://localhost:<ZABBIX_WEB_PORT>/` on the Docker host.
+6. Sign in with the default frontend account given in the Zabbix documentation, then change its password immediately (**User settings > Profile > Change password**). The default login is not written anywhere in this repo.
 
-Record: the output of `docker compose ps` (run inside `zabbix-docker/`) and the Zabbix version shown at the bottom of the web UI.
+Record: the output of `docker compose ps -a` (run inside `zabbix-docker/`) and the Zabbix version shown at the bottom of the web UI.
 
 ### 3. Install the agent
 On the VM:

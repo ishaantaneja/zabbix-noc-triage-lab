@@ -15,6 +15,11 @@ UPSTREAM_URL="https://github.com/zabbix/zabbix-docker"
 UPSTREAM_DIR="${REPO_ROOT}/zabbix-docker"
 MODE="${1:-clone}"
 
+# Only these four upstream services are started. They are the default (no-profile)
+# services of the MySQL compose: database, schema init, server and nginx web UI.
+# Listing them keeps proxies, agents, extra frontends and test tools out of the lab.
+ZABBIX_SERVICES=(mysql-server server-db-init zabbix-server zabbix-web-nginx-mysql)
+
 if [[ ! -f "${REPO_ROOT}/.env" ]]; then
   echo "Missing ${REPO_ROOT}/.env. Copy .env.example to .env and fill it in first." >&2
   exit 1
@@ -67,8 +72,8 @@ MSG
     ;;
   --start)
     [[ -d "$UPSTREAM_DIR" ]] || { echo "Run scripts/setup-zabbix.sh first to clone the upstream repo." >&2; exit 1; }
-    compose up -d
-    compose ps
+    compose up -d "${ZABBIX_SERVICES[@]}"
+    compose ps -a
     cat <<MSG
 
 Zabbix web UI (give it a few minutes on first start):
