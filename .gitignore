@@ -1,0 +1,6 @@
+.env
+zabbix-docker/
+out/
+*.log
+__pycache__/
+.pytest_cache/

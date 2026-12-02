@@ -1,0 +1,1 @@
+ticket_id,opened,source_alert,host,service,severity,impact,summary,actions_taken,diagnostics_file,escalated_to,escalation_time,status,resolved,resolution_notes,kb_article
