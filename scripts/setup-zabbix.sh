@@ -43,6 +43,7 @@ compose() {
   ( cd "$UPSTREAM_DIR" && \
     ZBX_IMAGE_TAG="alpine-${ZBX_REPO_TAG}" \
     ZABBIX_WEB_NGINX_HTTP_PORT="${ZABBIX_WEB_PORT}" \
+    ZABBIX_WEB_NGINX_HTTPS_PORT=8443 \
     docker compose -f compose.yaml "$@" )
 }
 

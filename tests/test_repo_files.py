@@ -140,3 +140,5 @@ def test_start_brings_up_only_four_services():
     down_lines = [l.strip() for l in text.splitlines() if re.search(r"\bcompose down\b", l)]
     assert down_lines == ["compose down -v"], down_lines
     assert 'docker compose -f compose.yaml "$@"' in text
+    assert 'ZABBIX_WEB_NGINX_HTTP_PORT="${ZABBIX_WEB_PORT}"' in text
+    assert re.search(r"(?m)^\s*ZABBIX_WEB_NGINX_HTTPS_PORT=8443 \\$", text)
